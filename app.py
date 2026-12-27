@@ -3,7 +3,7 @@ from collections import Counter, defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 import sherlock_project
 from sherlock_project.notify import QueryNotify
@@ -12,6 +12,7 @@ from sherlock_project.sherlock import sherlock
 from sherlock_project.sites import SitesInformation
 
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
+ACCESS_KEY = os.getenv("ACCESS_KEY", "")  # sem ela, ninguém entra
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 PER_HOUR = int(os.getenv("SEARCHES_PER_HOUR", "0"))
 MAX_QUEUE = 10
@@ -92,7 +93,23 @@ class Search(BaseModel):
 
 @app.middleware("http")
 async def headers(request, call_next):
-    res = await call_next(request)
+    def valid(value):
+        return bool(ACCESS_KEY) and secrets.compare_digest(value.encode(), ACCESS_KEY.encode())
+
+    path = request.url.path
+    given = request.query_params.get("k", "")
+    if path == "/" and valid(given):
+        res = RedirectResponse("/", status_code=303)
+        res.set_cookie("key", given, max_age=31536000, httponly=True, samesite="lax",
+                       secure=request.url.scheme == "https")
+    elif (path == "/" or path.startswith("/api/")) and not valid(request.cookies.get("key", "")):
+        res = HTMLResponse('<!doctype html><meta name="viewport" content="width=device-width">'
+                           '<title>Acesso privado</title><form><input name="k" type="password" '
+                           'placeholder="Chave de acesso" required> <button>Entrar</button></form>', 401)
+    else:
+        res = await call_next(request)
+    res.headers["X-Robots-Tag"] = "noindex, nofollow"
+    res.headers["Cache-Control"] = "no-store"
     res.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'"
     res.headers["X-Content-Type-Options"] = "nosniff"
     res.headers["Referrer-Policy"] = "no-referrer"
