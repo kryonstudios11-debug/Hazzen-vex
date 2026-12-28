@@ -211,13 +211,13 @@ PUBLIC = {"style.css", "app.js", "manifest.webmanifest", "icon-192.png", "icon-5
 def static_file(name: str):
     if name not in PUBLIC:
         raise HTTPException(404)
-    return FileResponse(name) import gc
+    return FileResponse(name)
+    import gc
 _sherlock_original = sherlock
 def sherlock(username, site_data, query_notify, timeout):
     items = list(site_data.items())
     for i in range(0, len(items), 40):
         _sherlock_original(username=username, site_data=dict(items[i:i+40]),
-                           query_notify=query_notify, timeout=timeout)
+          query_notify=query_notify, timeout=timeout)
         gc.collect()
-
 pool = ThreadPoolExecutor(max_workers=1)
