@@ -217,7 +217,7 @@ _sherlock_original = sherlock
 def sherlock(username, site_data, query_notify, timeout):
     items = list(site_data.items())
     for i in range(0, len(items), 40):
-        _sherlock_original(username=username, site_data=dict(items[i:i+40]),
+        _sherlock_original(username=username, site_data={k: dict(v) for k, v in items[i:i+40]}
           query_notify=query_notify, timeout=timeout)
         gc.collect()
 pool = ThreadPoolExecutor(max_workers=1)
