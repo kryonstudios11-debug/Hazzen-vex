@@ -212,7 +212,7 @@ def static_file(name: str):
     if name not in PUBLIC:
         raise HTTPException(404)
     return FileResponse(name)
-    import gc
+import gc
 _sherlock_original = sherlock
 def sherlock(username, site_data, query_notify, timeout):
     items = list(site_data.items())
