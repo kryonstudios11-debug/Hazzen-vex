@@ -70,3 +70,11 @@ $("blockForm").onsubmit = e => {
 };
 $("clear").onclick = () => save([]);
 drawHistory();
+const aviso = el("p", "", { role: "status" });
+$("form").after(aviso);
+new MutationObserver(() => {
+  const msg = $("msg").textContent;
+  if ($("go").disabled) aviso.textContent = "⏳ Buscando…";
+  else if (msg.includes("perfis encontrados")) aviso.textContent = "✅ Busca concluída.";
+  else aviso.textContent = "❌ A busca parou: " + msg;
+}).observe($("go"), { attributes: true });
