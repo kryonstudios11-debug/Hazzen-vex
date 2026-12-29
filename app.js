@@ -77,4 +77,5 @@ new MutationObserver(() => {
   if ($("go").disabled) aviso.textContent = "⏳ Buscando…";
   else if (msg.includes("perfis encontrados")) aviso.textContent = "✅ Busca concluída.";
   else aviso.textContent = "❌ A busca parou: " + msg;
-}).observe($("go"), { attributes: true });
+}).observe($("go"), { attributes: true });$("form").before(el("a", "Consultas públicas →", { href: "/consultas" }));
+$("admin").append(el("a", "Abrir painel de segurança →", { href: "/seguranca" }));
